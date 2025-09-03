@@ -1,0 +1,44 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+iris = load_iris()
+df = pd.DataFrame(data=iris.data, columns=iris.feature_names)
+description = df.describe()
+X = iris.data
+y = iris.target
+df['species'] = iris.target
+mean_sepal_length =df.groupby('species')['sepal length (cm)'].mean()
+
+df.iloc[0, 0] = None
+if df.isnull().values.any():
+    print("MISSING VALUES FOUND. DROPPING")
+    df.cleaned = df.dropna()
+    print(F"MISSING DROPPED.")
+    print(df.cleaned)
+else:
+   print("NO MISSING VALUES")
+   print(df)
+
+print(df.head())
+print(description)
+print(f"mean sepal length: {mean_sepal_length}")
+print("Shape of data (X):", X.shape)
+print("Shape of target (y):", y.shape)
+print("Feature names:", iris.feature_names)
+print("Target names:", iris.target_names)
+
+# Calculate the average petal length for each species
+# The groupby() function is perfect for this task.
+average_petal_length = df.groupby('species')['petal length (cm)'].mean()
+
+# Map the species numbers
+species_names = {0: 'Setosa', 1: 'Versicolor', 2: 'Virginica'}
+average_petal_length.index = average_petal_length.index.map(species_names)
+
+plt.figure(figsize=(8, 6))
+plt.bar(x=average_petal_length.index, height=average_petal_length.values, color=['purple', 'teal', 'orange'])
+plt.title('Average Petal Length by Iris Species', fontsize=16)
+plt.xlabel('Species', fontsize=12)
+plt.ylabel('Average Petal Length (cm)', fontsize=12)
+plt.grid(axis='y', linestyle='--', alpha=0.7)
+plt.show()
